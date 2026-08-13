@@ -161,7 +161,7 @@ const AdminMembers = () => {
                   <tr>
                     <th>Member</th>
                     <th>Contact</th>
-                    <th>Gifts</th>
+                    <th>Salvation & Gifts</th>
                     <th>Date Joined</th>
                     <th>Actions</th>
                   </tr>
@@ -187,7 +187,12 @@ const AdminMembers = () => {
                         </div>
                       </td>
                       <td>
-                         <span style={{ fontSize: '0.85rem', fontWeight: '600' }}>{member.spiritual_gifts || 'None'}</span>
+                         <span style={{ fontSize: '0.85rem', fontWeight: '600', display: 'block' }}>
+                           {member.is_born_again ? `Born Again: ${member.is_born_again}` : ''}
+                         </span>
+                         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                           {member.spiritual_gifts || 'No gifts listed'}
+                         </span>
                       </td>
                       <td>
                         <span style={{ fontSize: '0.85rem' }}>{formatDate(member.submittedAt)}</span>

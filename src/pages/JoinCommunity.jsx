@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { User, Mail, Phone, Gift, AlertCircle, CheckCircle2, Loader2, Send, Heart, Briefcase, Shield, Plus, Trash2, Users } from 'lucide-react';
+import { User, Mail, Phone, Gift, AlertCircle, CheckCircle2, Loader2, Send, Heart, Briefcase, Shield, Plus, Trash2, Users, Sparkles, BookOpen } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -20,6 +20,12 @@ const JoinCommunity = () => {
     next_of_kin_name: '',
     next_of_kin_relationship: '',
     next_of_kin_phone: '',
+    is_born_again: '',
+    salvation_date: '',
+    salvation_led_by: '',
+    is_baptized: '',
+    baptized_by: '',
+    baptism_date: '',
     spiritual_gifts: ''
   });
 
@@ -91,6 +97,8 @@ const JoinCommunity = () => {
         marital_status: '', spouse_name: '',
         occupation: '', occupation_other: '',
         next_of_kin_name: '', next_of_kin_relationship: '', next_of_kin_phone: '',
+        is_born_again: '', salvation_date: '', salvation_led_by: '',
+        is_baptized: '', baptized_by: '', baptism_date: '',
         spiritual_gifts: ''
       });
       setChildren([]);
@@ -212,7 +220,7 @@ const JoinCommunity = () => {
                     </div>
                   </div>
 
-                  {/* Right Column: Marital, Occupation & Spiritual Gifts */}
+                  {/* Right Column: Marital, Occupation & Children */}
                   <div className="form-col">
                     <div className="form-section">
                       <div className="section-title"><Heart size={18} /> Marital Status & Occupation</div>
@@ -224,6 +232,7 @@ const JoinCommunity = () => {
                             <option value="Single">Single</option>
                             <option value="Married">Married</option>
                             <option value="Divorced">Divorced</option>
+                            <option value="Widowed">Widowed</option>
                             <option value="Celibacy">Celibacy</option>
                           </select>
                         </div>
@@ -277,73 +286,157 @@ const JoinCommunity = () => {
                           ) : <div />}
                         </div>
                       )}
-                    </div>
 
-                    <div className="form-section">
-                      <div className="section-title"><Gift size={18} /> Spiritual Gifts & Interests</div>
-                      <div className="input-group">
-                        <textarea
-                          name="spiritual_gifts"
-                          value={formData.spiritual_gifts}
-                          onChange={handleChange}
-                          placeholder="e.g. Music, Teaching, Intercession, Ushering..."
-                          rows="2"
-                        ></textarea>
+                      {/* Children Sub-Section under Marital Status */}
+                      <div className="children-subblock" style={{ marginTop: '16px', background: 'rgba(248, 250, 252, 0.7)', padding: '14px 18px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap' }}>
+                          <div className="input-group" style={{ marginBottom: 0, flex: '1 1 200px' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: '600' }}>
+                              <Users size={16} color="var(--primary)" /> Number of Children (if applicable)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="20"
+                              value={children.length}
+                              onChange={handleNumChildrenChange}
+                              placeholder="0"
+                            />
+                          </div>
+
+                          <button type="button" onClick={addChild} className="btn-add-child" style={{ height: '40px', padding: '0 16px', fontSize: '0.85rem' }}>
+                            <Plus size={16} /> Add Child
+                          </button>
+                        </div>
+
+                        {children.length > 0 && (
+                          <div className="children-list-grid" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
+                            <label style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--primary)' }}>
+                              Children Details (Names & Ages)
+                            </label>
+                            {children.map((child, idx) => (
+                              <div key={idx} className="child-item-row" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '10px', alignItems: 'center' }}>
+                                <input
+                                  type="text"
+                                  value={child.name}
+                                  onChange={(e) => handleChildChange(idx, 'name', e.target.value)}
+                                  placeholder={`Child ${idx + 1} Name`}
+                                  required
+                                />
+                                <input
+                                  type="text"
+                                  value={child.age}
+                                  onChange={(e) => handleChildChange(idx, 'age', e.target.value)}
+                                  placeholder="Age"
+                                  required
+                                />
+                                <button type="button" onClick={() => removeChild(idx)} className="btn-delete-child" title="Remove Child">
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Children Section Across Bottom */}
-                <div className="children-block" style={{ background: '#f8fafc', padding: '18px 24px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap' }}>
-                    <div className="input-group" style={{ marginBottom: 0, flex: '1 1 250px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Users size={16} color="var(--primary)" /> Number of Children (where applicable)
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="20"
-                        value={children.length}
-                        onChange={handleNumChildrenChange}
-                        placeholder="0"
-                      />
+                {/* 3. SALVATION HISTORY */}
+                <div className="form-section" style={{ marginTop: '20px' }}>
+                  <div className="section-title"><Sparkles size={18} /> SALVATION HISTORY</div>
+
+                  <div className="grid-2" style={{ marginBottom: '16px' }}>
+                    {/* Question 1: Born Again */}
+                    <div className="input-group">
+                      <label>Are you born again?</label>
+                      <select name="is_born_again" value={formData.is_born_again} onChange={handleChange} required>
+                        <option value="">Select Option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
                     </div>
 
-                    <button type="button" onClick={addChild} className="btn-add-child" style={{ height: '42px', padding: '0 20px' }}>
-                      <Plus size={16} /> Add Child
-                    </button>
+                    {/* Question 2: Baptized */}
+                    <div className="input-group">
+                      <label>Are you baptized?</label>
+                      <select name="is_baptized" value={formData.is_baptized} onChange={handleChange} required>
+                        <option value="">Select Option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                    </div>
                   </div>
 
-                  {children.length > 0 && (
-                    <div className="children-list-grid" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '15px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
-                      <label style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--primary)' }}>
-                        Children Details (Names & Ages)
-                      </label>
-                      {children.map((child, idx) => (
-                        <div key={idx} className="child-item-row" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '12px', alignItems: 'center' }}>
-                          <input
-                            type="text"
-                            value={child.name}
-                            onChange={(e) => handleChildChange(idx, 'name', e.target.value)}
-                            placeholder={`Child ${idx + 1} Name`}
-                            required
-                          />
-                          <input
-                            type="text"
-                            value={child.age}
-                            onChange={(e) => handleChildChange(idx, 'age', e.target.value)}
-                            placeholder="Age (e.g. 8 yrs)"
-                            required
-                          />
-                          <button type="button" onClick={() => removeChild(idx)} className="btn-delete-child" title="Remove Child">
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      ))}
+                  {/* Conditional fields for Born Again */}
+                  {formData.is_born_again === 'Yes' && (
+                    <div className="grid-2 fade-in" style={{ marginBottom: '16px', padding: '12px 16px', background: 'rgba(255, 255, 255, 0.4)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+                      <div className="input-group">
+                        <label>When did you receive Jesus to be your Saviour?</label>
+                        <input
+                          type="text"
+                          name="salvation_date"
+                          value={formData.salvation_date}
+                          onChange={handleChange}
+                          placeholder="e.g. 15th April 2018 or Year 2015"
+                          required={formData.is_born_again === 'Yes'}
+                        />
+                      </div>
+                      <div className="input-group">
+                        <label>Who led you through the process?</label>
+                        <input
+                          type="text"
+                          name="salvation_led_by"
+                          value={formData.salvation_led_by}
+                          onChange={handleChange}
+                          placeholder="Name of Minister, Friend, or Event"
+                          required={formData.is_born_again === 'Yes'}
+                        />
+                      </div>
                     </div>
                   )}
+
+                  {/* Conditional fields for Baptized */}
+                  {formData.is_baptized === 'Yes' && (
+                    <div className="grid-2 fade-in" style={{ marginBottom: '16px', padding: '12px 16px', background: 'rgba(255, 255, 255, 0.4)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+                      <div className="input-group">
+                        <label>Who baptized you?</label>
+                        <input
+                          type="text"
+                          name="baptized_by"
+                          value={formData.baptized_by}
+                          onChange={handleChange}
+                          placeholder="Name of Pastor / Minister"
+                          required={formData.is_baptized === 'Yes'}
+                        />
+                      </div>
+                      <div className="input-group">
+                        <label>What date?</label>
+                        <input
+                          type="text"
+                          name="baptism_date"
+                          value={formData.baptism_date}
+                          onChange={handleChange}
+                          placeholder="e.g. 20th Nov 2020"
+                          required={formData.is_baptized === 'Yes'}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Spiritual Gifts & Ministry Interests */}
+                  <div className="input-group">
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Gift size={16} color="var(--primary)" /> Spiritual Gifts & Ministry Interests
+                    </label>
+                    <textarea
+                      name="spiritual_gifts"
+                      value={formData.spiritual_gifts}
+                      onChange={handleChange}
+                      placeholder="List your spiritual gifts & areas of ministry you would like to be involved in (e.g. Music, Teaching, Evangelism, Intercession, Ushering...)"
+                      rows="3"
+                    ></textarea>
+                  </div>
                 </div>
 
                 {status === 'error' && (
@@ -370,4 +463,5 @@ const JoinCommunity = () => {
 };
 
 export default JoinCommunity;
+
 

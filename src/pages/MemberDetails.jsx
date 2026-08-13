@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { db, auth } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
-import { ArrowLeft, User, Mail, Phone, MapPin, Gift, Calendar, Loader2, Heart, Briefcase, Shield, Users } from 'lucide-react';
+import { ArrowLeft, User, Mail, Phone, MapPin, Gift, Calendar, Loader2, Heart, Briefcase, Shield, Users, Sparkles, CheckCircle2, XCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -108,14 +108,16 @@ const MemberDetails = () => {
             </div>
           </div>
 
-          {/* Children List */}
+          {/* Children List (Nested directly under Marital / Family block) */}
           {member.children && member.children.length > 0 && (
-            <div className="detail-block" style={{ marginBottom: '25px' }}>
-              <h5>Children Details</h5>
+            <div className="detail-block" style={{ marginBottom: '25px', background: 'rgba(248, 250, 252, 0.7)', padding: '16px', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+              <h5 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                <Users size={18} color="var(--primary)" /> Children Details ({member.children.length})
+              </h5>
               <div className="message-detail">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {member.children.map((child, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'rgba(255,255,255,0.6)', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'rgba(255,255,255,0.8)', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                       <span style={{ fontWeight: '600' }}>{i + 1}. {child.name || 'Unnamed'}</span>
                       <span style={{ color: 'var(--text-muted)' }}>Age: {child.age || 'N/A'}</span>
                     </div>
@@ -155,11 +157,48 @@ const MemberDetails = () => {
             </div>
           </div>
 
-          <div className="detail-block">
-            <h5>Spiritual Gifts & Interests</h5>
-            <div className="message-detail">
-              <p style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Gift size={18} color="var(--primary)" /> {member.spiritual_gifts || 'No gifts specified.'}
+          {/* SALVATION HISTORY */}
+          <div className="detail-block" style={{ marginBottom: '20px', background: 'rgba(240, 249, 255, 0.6)', padding: '20px', borderRadius: '16px', border: '1px solid #bae6fd' }}>
+            <h5 style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.1rem', color: 'var(--primary)', marginBottom: '15px' }}>
+              <Sparkles size={20} color="var(--accent)" /> SALVATION HISTORY
+            </h5>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '15px', marginBottom: '15px' }}>
+              {/* Born Again Info */}
+              <div style={{ background: 'rgba(255,255,255,0.7)', padding: '12px 16px', borderRadius: '10px', border: '1px solid #e0f2fe' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', fontWeight: '600' }}>Born Again Status</span>
+                <strong style={{ fontSize: '1rem', color: member.is_born_again === 'Yes' ? '#16a34a' : '#64748b' }}>
+                  {member.is_born_again ? (member.is_born_again === 'Yes' ? '✓ Born Again (Yes)' : 'No') : 'Not specified'}
+                </strong>
+                {member.is_born_again === 'Yes' && (
+                  <div style={{ marginTop: '8px', fontSize: '0.85rem' }}>
+                    <div><strong>Date Received:</strong> {member.salvation_date || 'N/A'}</div>
+                    <div><strong>Led By:</strong> {member.salvation_led_by || 'N/A'}</div>
+                  </div>
+                )}
+              </div>
+
+              {/* Baptism Info */}
+              <div style={{ background: 'rgba(255,255,255,0.7)', padding: '12px 16px', borderRadius: '10px', border: '1px solid #e0f2fe' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', fontWeight: '600' }}>Water Baptism</span>
+                <strong style={{ fontSize: '1rem', color: member.is_baptized === 'Yes' ? '#16a34a' : '#64748b' }}>
+                  {member.is_baptized ? (member.is_baptized === 'Yes' ? '✓ Baptized (Yes)' : 'No') : 'Not specified'}
+                </strong>
+                {member.is_baptized === 'Yes' && (
+                  <div style={{ marginTop: '8px', fontSize: '0.85rem' }}>
+                    <div><strong>Baptized By:</strong> {member.baptized_by || 'N/A'}</div>
+                    <div><strong>Date:</strong> {member.baptism_date || 'N/A'}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.7)', padding: '14px 16px', borderRadius: '10px', border: '1px solid #e0f2fe' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', fontWeight: '600', marginBottom: '4px' }}>
+                Spiritual Gifts & Ministry Interests
+              </span>
+              <p style={{ margin: 0, fontWeight: '500' }}>
+                {member.spiritual_gifts || 'No spiritual gifts or ministry interests specified.'}
               </p>
             </div>
           </div>
@@ -171,4 +210,5 @@ const MemberDetails = () => {
 };
 
 export default MemberDetails;
+
 
